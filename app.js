@@ -194,4 +194,14 @@ document.addEventListener("click",e=>{
   if(e.target.closest(".btn") && e.target.closest(".btn").textContent.includes("Open client call")) location.hash="call";
   if(e.target.closest(".btn") && e.target.closest(".btn").textContent.includes("Open prep")) location.hash="call";
 });
+document.addEventListener("pointermove",e=>{
+  document.documentElement.style.setProperty("--spot-x", `${e.clientX}px`);
+  document.documentElement.style.setProperty("--spot-y", `${e.clientY}px`);
+  const card=e.target.closest(".card");
+  if(card){
+    const rect=card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX-rect.left}px`);
+    card.style.setProperty("--my", `${e.clientY-rect.top}px`);
+  }
+}, {passive:true});
 render();
