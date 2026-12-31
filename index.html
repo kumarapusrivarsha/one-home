@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>One Home · Studio workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#home" aria-label="One Home home">
+      <span class="brand-mark">O</span>
+      <span><strong>One Home</strong><small>Studio workspace</small></span>
+    </a>
+    <nav aria-label="Main navigation" id="main-nav"></nav>
+    <div class="role-switcher">
+      <label for="role">View as</label>
+      <select id="role">
+        <option value="full">Full team</option>
+        <option value="editor">Editor · Projects + Clients</option>
+      </select>
+      <p id="role-note">All five parts are available.</p>
+    </div>
+    <div class="person">
+      <span class="avatar">AM</span>
+      <span><strong>Alex Morgan</strong><small>Studio lead</small></span>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+  <div class="mobile-nav" id="mobile-nav"></div>
+  <script src="app.js"></script>
+</body>
+</html>
