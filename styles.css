@@ -237,6 +237,18 @@ h3 { margin: 0; font-size: 15px; }
 .space-block { background: var(--accent-soft); border: 1px solid #bacfc8; }
 .component-demo { display: grid; gap: 14px; }
 .mobile-nav { display: none; }
+.toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: 340px; padding: 12px 14px; background: var(--ink); color: white; border-radius: 10px; box-shadow: 0 14px 38px rgba(0,0,0,.18); font-size: 13px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.quick-dialog { width: min(440px,calc(100% - 32px)); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 0; box-shadow: 0 24px 70px rgba(32,34,31,.22); }
+.quick-dialog::backdrop { background: rgba(32,34,31,.42); backdrop-filter: blur(3px); }
+.quick-dialog form { padding: 22px; }
+.dialog-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:18px; }
+.dialog-close { border:0; background:var(--surface-2); width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:21px; line-height:1; }
+.quick-dialog label { display:block; font-size:12px; font-weight:700; margin-bottom:14px; }
+.quick-dialog .input,.quick-dialog .textarea { margin-top:6px; }
+.dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+.module-filter { display:flex; gap:8px; margin-bottom:14px; }
+.module-filter .input { max-width:380px; }
 .hidden { display: none !important; }
 .muted { color: var(--muted); }
 .nowrap { white-space: nowrap; }
@@ -264,6 +276,7 @@ h3 { margin: 0; font-size: 15px; }
   .module-row { grid-template-columns: 1fr; }
   .call-banner h2 { font-size: 20px; }
   h1 { font-size: 36px; }
+  .toast { left: 16px; right: 16px; bottom: 84px; max-width: none; }
   body::after { background-size: 24px 24px; }
   main::before { background-size: 100% 100%, 100% 72px; }
 }

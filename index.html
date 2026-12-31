@@ -30,6 +30,15 @@
   </aside>
   <main id="main" tabindex="-1"></main>
   <div class="mobile-nav" id="mobile-nav"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="quick-dialog" id="quick-dialog">
+    <form method="dialog" id="quick-form">
+      <div class="dialog-head"><div><p class="eyebrow">Quick create</p><h2 id="dialog-title">Add task</h2></div><button class="dialog-close" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <label>Title<input class="input" id="dialog-input" name="title" required placeholder="Type a title"></label>
+      <label>Notes<textarea class="textarea" id="dialog-notes" name="notes" rows="3" placeholder="Optional note"></textarea></label>
+      <div class="dialog-actions"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="create">Create</button></div>
+    </form>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>

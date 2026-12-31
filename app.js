@@ -88,6 +88,35 @@ const main = $("#main");
 const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const tag = (text,tone="") => `<span class="tag ${tone}">${esc(text)}</span>`;
 const btn = (text,kind="") => `<button class="btn ${kind}" type="button">${esc(text)}</button>`;
+let toastTimer;
+function toast(message){
+  const el=$("#toast");
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),2800);
+}
+function openDialog(title){
+  $("#dialog-title").textContent=title;
+  $("#dialog-input").value="";
+  $("#dialog-notes").value="";
+  $("#quick-dialog").showModal();
+  setTimeout(()=>$("#dialog-input").focus(),0);
+}
+async function copyText(text,message){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast(message);
+  }catch{
+    const area=document.createElement("textarea");
+    area.value=text;
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+    toast(message);
+  }
+}
 
 function visibleNav() {
   return state.role === "editor"
@@ -146,7 +175,7 @@ function modulePage(id) {
     sales:{title:"Sales",sub:"Pipeline, proposals and renewal opportunities.",rows:data.sales,head:["Opportunity","Value","Stage","Timing"],side:"Pipeline"}
   };
   const m=map[id];
-  const rows=m.rows.map(r=>`<div class="module-row"><div><strong>${r[0]}</strong><p>${r.slice(1).join(" · ")}</p></div>${r[1]?.includes("%")?`<div style="width:90px"><div class="progress"><span style="width:${r[1]}"></span></div></div>`:tag(r[r.length-1],r[r.length-1]?.includes("Blocked")?"red":"")}</div>`).join("");
+  const rows=m.rows.map((r,i)=>`<div class="module-row" data-row="${i}" data-text="${esc(r.join(" ").toLowerCase())}"><div><strong>${r[0]}</strong><p>${r.slice(1).join(" · ")}</p></div>${r[1]?.includes("%")?`<div style="width:90px"><div class="progress"><span style="width:${r[1]}"></span></div></div>`:tag(r[r.length-1],r[r.length-1]?.includes("Blocked")?"red":"")}</div>`).join("");
   return layout(`<div class="module-page"><div><div class="tabs"><button class="tab active">All</button><button class="tab">Needs action</button><button class="tab">Recently updated</button></div><div class="module-list">${rows}</div></div><aside><div class="card"><div class="card-title"><h3>${m.side}</h3></div><div class="metric">${id==="finance"?"$31k":id==="sales"?"$180k":m.rows.length}</div><p class="metric-copy">${id==="finance"?"overdue":id==="sales"?"open pipeline":"active records"}</p><div class="alert warning" style="margin-top:16px"><strong>Needs attention</strong>${id==="finance"?"Two overdue invoices need follow-up.":id==="sales"?"Two proposals are due this week.":"Three items need a decision."}</div></div></aside></div>`,
     m.title,m.sub,`${btn("Filter","ghost")} ${btn("Create new","primary")}`);
 }
@@ -187,12 +216,70 @@ $("#role").addEventListener("change",e=>{
   render();
 });
 document.addEventListener("click",e=>{
+  if(e.target.closest(".dialog-close") || e.target.closest(".dialog-actions .btn.ghost")){
+    e.preventDefault();
+    $("#quick-dialog").close();
+    return;
+  }
+  const button=e.target.closest(".btn");
+  const text=button?.textContent.trim();
+  if(text==="Add task" || text==="Create new" || text==="Create task") openDialog(text==="Add task"?"Add task":"Create new");
+  if(text==="Review all"){
+    const target=document.querySelector(".section");
+    target?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  if(text==="Open full client") location.hash="clients";
+  if(text==="Open call") toast("Call workspace ready. Join link would connect here.");
+  if(text==="Copy call notes") copyText("Northstar Coffee call notes\n\nClient: Rina Patel\nLaunch date fixed.\nPackaging review can move.\nConcept must lock Friday.\nConfirm concept deadline and protect production handoff.","Call notes copied.");
+  if(text==="Copy tokens") copyText(":root { --ink:#20221f; --accent:#2f5d50; --blue:#356a88; --amber:#9a6115; --red:#b43b31; --purple:#675080; }","Design tokens copied.");
+  if(text==="Primary" || text==="Secondary") toast(`${text} button is working.`);
+  if(text==="Filter"){
+    const list=document.querySelector(".module-list");
+    if(list){
+      const existing=document.querySelector(".module-filter");
+      if(existing){ existing.remove(); return; }
+      const wrap=document.createElement("div");
+      wrap.className="module-filter";
+      wrap.innerHTML='<input class="input" type="search" placeholder="Filter this module" aria-label="Filter this module"><button class="btn ghost" type="button">Clear</button>';
+      list.before(wrap);
+      const input=wrap.querySelector("input");
+      input.addEventListener("input",()=>{
+        document.querySelectorAll(".module-row").forEach(row=>row.hidden=!row.dataset.text.includes(input.value.toLowerCase()));
+      });
+      wrap.querySelector("button").addEventListener("click",()=>{
+        input.value="";
+        document.querySelectorAll(".module-row").forEach(row=>row.hidden=false);
+      });
+      input.focus();
+    }
+  }
+  const tab=e.target.closest(".tab");
+  if(tab){
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));
+    const rows=[...document.querySelectorAll(".module-row")];
+    const actionTerms=["waiting","blocked","reply","overdue","approval","proposal","debrief","final","offer","draft"];
+    rows.forEach((row,i)=>{
+      const text=row.dataset.text;
+      if(tab.textContent.trim()==="All") row.hidden=false;
+      else if(tab.textContent.trim()==="Needs action") row.hidden=!actionTerms.some(term=>text.includes(term));
+      else row.hidden=i>1;
+    });
+  }
   const card=e.target.closest("[data-page]");
   if(card){ location.hash=card.dataset.page; }
   const prep=e.target.closest(".card");
   if(prep && prep.querySelector(".call-time")) location.hash="call";
   if(e.target.closest(".btn") && e.target.closest(".btn").textContent.includes("Open client call")) location.hash="call";
   if(e.target.closest(".btn") && e.target.closest(".btn").textContent.includes("Open prep")) location.hash="call";
+});
+$("#quick-form").addEventListener("submit",e=>{
+  if(e.submitter?.value==="create"){
+    e.preventDefault();
+    const title=$("#dialog-input").value.trim();
+    if(!title) return;
+    $("#quick-dialog").close();
+    toast(`Created: ${title}`);
+  }
 });
 document.addEventListener("pointermove",e=>{
   document.documentElement.style.setProperty("--spot-x", `${e.clientX}px`);
